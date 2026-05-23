@@ -1,7 +1,5 @@
 # ZomCalypse
 
-<iframe frameborder="0" src="https://itch.io/embed-upload/17618910?color=101b4f" allowfullscreen="" width="1260" height="740"><a href="https://shiro2031.itch.io/zomcalypse">Play Zomcalypse on itch.io</a></iframe>
-
 Welcome to the end of the world. ZomCalypse is a 2D top-down survival game where your combat skills and resource management are put to the ultimate test. You are stranded in a desolate wasteland, forced to defend yourself against relentless, multiple waves of undeads. Your goal is clear, kill the zombies, manage your resource and try to survive as long as you can.
 
 Here, zombies aren't your only enemy. To stay alive, you must keep a close eye on your vitals. Hunger, thirst, and exhaustion can be just as deadly as a zombie bite. Explore the map, loot abandoned crates, manage your inventory, and fight to see how many days you can survive!
@@ -27,34 +25,26 @@ Controls:
 ## Diagram
 
 ### Flowchart
-<div style="position: relative; width: 100%; height: 0; padding-top: 100.0000%;
- padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
- border-radius: 8px; will-change: transform;">
-  <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
-    src="https://www.canva.com/design/DAHKRmPc-sU/zdQ8EGnDQIMb_wc5JV5Vsg/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
-  </iframe>
-</div>
+<img width="531" height="1080" alt="image" src="https://github.com/user-attachments/assets/a593001d-002e-4385-8ea3-aa5bac5c0b7a" />
+
+https://canva.link/zxekpi2zboh1pzn
 
 ### Sequence Diagram
-<div style="position: relative; width: 100%; height: 0; padding-top: 100.0000%;
- padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
- border-radius: 8px; will-change: transform;">
-  <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
-    src="https://www.canva.com/design/DAHKeyXaAWQ/wN9cJmDj8Obwi6OJU3sqsw/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
-  </iframe>
-</div>
+
+<img width="1132" height="660" alt="Sequence Diagram Login" src="https://github.com/user-attachments/assets/46e77b63-a8f5-4903-aff3-c84e6f69c65b" />
+<img width="1097" height="673" alt="Sequence Diagram Submit Score" src="https://github.com/user-attachments/assets/cdbeb10f-9c4c-421d-9d1c-9636c0ebb38b" />
+<img width="1097" height="673" alt="Sequence Diagram Save" src="https://github.com/user-attachments/assets/9188bf31-fd5f-450b-8216-86c2c8c0e362" />
+
+
+
+https://canva.link/law9ffvlwxdt0uy
 
 ### Use Case Diagram
+![Use Case Diagram](https://hackmd.io/_uploads/HyidpQklGl.png)
 
-<div style="position: relative; width: 100%; height: 0; padding-top: 100.0000%;
- padding-bottom: 0; box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); margin-top: 1.6em; margin-bottom: 0.9em; overflow: hidden;
- border-radius: 8px; will-change: transform;">
-  <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0;margin: 0;"
-    src="https://www.canva.com/design/DAHKfEKWKmU/BW87JDuJAC4kUC01qc07-g/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
-  </iframe>
-</div>
+https://canva.link/688hpbnc84j4sld
 
 ---
 
 ## Link to the Game:
-<iframe frameborder="0" src="https://itch.io/embed/4591986?linkback=true&amp;border_width=3&amp;bg_color=0f0929&amp;fg_color=ffffff&amp;link_color=12268b&amp;border_color=292838" width="556" height="171"><a href="https://shiro2031.itch.io/zomcalypse">Zomcalypse by Shiro</a></iframe>
+https://shiro2031.itch.io/zomcalypse
