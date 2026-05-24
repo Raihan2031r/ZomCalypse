@@ -7,7 +7,7 @@ Here, zombies aren't your only enemy. To stay alive, you must keep a close eye o
 Key Features:
 
 - Deep Survival Mechanics: Monitor your HP, Energy, Food, and Water levels. Running and fighting will drain your stamina, so always keep an eye out for supplies!
-- Wave-Based Combat: Face off against endless waves of zombies. The longer you survive, the harder they hit.
+- Wave-Based Combat: Face off against endless waves of zombies.
 - Scavenge & Loot: Interact with crates and vending machines scattered across the map to find food, drinks, bandages, and ammunition.
 - Tactical Arsenal: Swap between close-quarters melee combat with a Spear and ranged takedowns using a Rifle. Make every bullet count.
 - Dynamic Day & Time System: Keep track of the hours as you survive day after day in the wasteland.
