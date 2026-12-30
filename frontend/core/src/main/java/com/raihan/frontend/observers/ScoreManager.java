@@ -69,11 +69,13 @@ public class ScoreManager implements Subject {
         this.zombieKills = 0;
         this.daysSurvived = 0;
         this.spentScore = 0;
+        notifyObservers(getTotalScore());
     }
 
     public void loadGame(int zombieKills, int daysSurvived, int spentScore){
         this.zombieKills = zombieKills;
         this.daysSurvived = daysSurvived;
         this.spentScore = spentScore;
+        notifyObservers(getTotalScore());
     }
 }

@@ -11,9 +11,9 @@ import java.util.Random;
 public class ZombieFactory {
     private final ZombiePool zombiePool = new ZombiePool();
 
-    private static final float BASE_HP = 100f;
-    private static final float BASE_ATK = 15f;
-    private static final float BASE_SPEED = 60f;
+    public static final float BASE_HP = 100f;
+    public static final float BASE_ATK = 15f;
+    public static final float BASE_SPEED = 60f;
 
     private final Random random;
 

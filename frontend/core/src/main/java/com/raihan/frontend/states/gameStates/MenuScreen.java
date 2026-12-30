@@ -174,7 +174,7 @@ public class MenuScreen implements GameScreen {
         String token = GameManager.getInstance().getAuthToken();
 
         if (token != null && !token.isEmpty()) {
-            BackendService backend = new BackendService();
+            BackendService backend = GameManager.getInstance().getBackendService();
             backend.getPlayer(token, new BackendService.RequestCallback() {
                 @Override
                 public void onSuccess(String response) {
@@ -182,6 +182,7 @@ public class MenuScreen implements GameScreen {
                         try {
                             JsonValue root = new JsonReader().parse(response);
                             String username = root.getString("username", "Survivor");
+                            GameManager.getInstance().setUsername(username);
                             userGreetingLabel.setText("Welcome, " + username + "!");
 
                             profileBtn.setVisible(true);
@@ -197,15 +198,25 @@ public class MenuScreen implements GameScreen {
                 @Override
                 public void onError(String error) {
                     Gdx.app.postRunnable(() -> {
-                        userGreetingLabel.setText("Offline Mode");
+                        if (GameManager.getInstance().getAuthToken() == null) {
+                            userGreetingLabel.setText("Not Logged In");
+                            profileBtn.setVisible(false);
+                            loginBtn.setVisible(true);
+                        } else {
+                            userGreetingLabel.setText("Offline Mode");
+                        }
                     });
                 }
             });
+        } else {
+            userGreetingLabel.setText("Not Logged In");
+            profileBtn.setVisible(false);
+            loginBtn.setVisible(true);
         }
     }
 
     private void fetchLeaderboard() {
-        BackendService backend = new BackendService();
+        BackendService backend = GameManager.getInstance().getBackendService();
         backend.getLeaderboard(5, new BackendService.RequestCallback() {
             @Override
             public void onSuccess(String response) {
@@ -276,6 +287,10 @@ public class MenuScreen implements GameScreen {
     @Override public void show() {}
     @Override public void render(float delta) {}
     @Override public void pause() {}
-    @Override public void resume() {}
+    @Override
+    public void resume() {
+        Gdx.input.setInputProcessor(stage);
+        checkUserLoginStatus();
+    }
     @Override public void hide() {}
 }

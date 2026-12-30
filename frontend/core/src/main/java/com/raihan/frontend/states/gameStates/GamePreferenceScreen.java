@@ -41,7 +41,9 @@ public class GamePreferenceScreen implements GameScreen {
 
         Table root = new Table();
         root.setFillParent(true);
-        root.setBackground(new Image(createColorPixmap(0.1f, 0.1f, 0.15f, 1f)).getDrawable());
+        Texture rootBg = createColorPixmap(0.1f, 0.1f, 0.15f, 1f);
+        skin.add("root-bg", rootBg);
+        root.setBackground(new Image(rootBg).getDrawable());
         stage.addActor(root);
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

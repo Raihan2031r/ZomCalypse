@@ -33,7 +33,9 @@ public class LoginScreen implements GameScreen {
 
         Table root = new Table();
         root.setFillParent(true);
-        root.setBackground(new Image(createColorPixmap(0.1f, 0.1f, 0.15f, 1f)).getDrawable());
+        Texture rootBg = createColorPixmap(0.1f, 0.1f, 0.15f, 1f);
+        skin.add("root-bg", rootBg);
+        root.setBackground(new Image(rootBg).getDrawable());
         stage.addActor(root);
 
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("Silver.ttf"));
@@ -72,17 +74,23 @@ public class LoginScreen implements GameScreen {
         Pixmap bgPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         bgPixmap.setColor(0.2f, 0.2f, 0.2f, 1f);
         bgPixmap.fill();
-        tfStyle.background = new TextureRegionDrawable(new Texture(bgPixmap));
+        Texture tfBgTex = new Texture(bgPixmap);
+        skin.add("tf-bg", tfBgTex);
+        tfStyle.background = new TextureRegionDrawable(tfBgTex);
 
         Pixmap cursorPixmap = new Pixmap(2, (int)customFont.getLineHeight(), Pixmap.Format.RGBA8888);
         cursorPixmap.setColor(Color.WHITE);
         cursorPixmap.fill();
-        tfStyle.cursor = new TextureRegionDrawable(new Texture(cursorPixmap));
+        Texture tfCursorTex = new Texture(cursorPixmap);
+        skin.add("tf-cursor", tfCursorTex);
+        tfStyle.cursor = new TextureRegionDrawable(tfCursorTex);
 
         Pixmap selectionPixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         selectionPixmap.setColor(0.3f, 0.3f, 0.8f, 0.5f);
         selectionPixmap.fill();
-        tfStyle.selection = new TextureRegionDrawable(new Texture(selectionPixmap));
+        Texture tfSelectionTex = new Texture(selectionPixmap);
+        skin.add("tf-selection", tfSelectionTex);
+        tfStyle.selection = new TextureRegionDrawable(tfSelectionTex);
 
         skin.add("default", tfStyle);
 
@@ -140,8 +148,8 @@ public class LoginScreen implements GameScreen {
                     @Override
                     public void onSuccess(String token) {
                         Gdx.app.postRunnable(() -> {
-                            System.out.println("Login Success!");
-                            gsm.set(new MenuScreen(gsm));
+                            Gdx.app.log("PLAYER", "Login Success!");
+                            gsm.pop();
                         });
                     }
 
@@ -169,8 +177,8 @@ public class LoginScreen implements GameScreen {
                     @Override
                     public void onSuccess(String token) {
                         Gdx.app.postRunnable(() -> {
-                            System.out.println("Register Success!");
-                            gsm.set(new MenuScreen(gsm));
+                            Gdx.app.log("PLAYER", "Register Success!");
+                            gsm.pop();
                         });
                     }
 
@@ -185,7 +193,7 @@ public class LoginScreen implements GameScreen {
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                gsm.set(new MenuScreen(gsm));
+                gsm.pop();
             }
         });
 

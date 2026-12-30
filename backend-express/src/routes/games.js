@@ -73,6 +73,7 @@ router.get("/", authenticateToken, async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT
+        game_id,
         game_difficulty,
         zombies_killed,
         game_day,
@@ -86,7 +87,9 @@ router.get("/", authenticateToken, async (req, res) => {
         current_weapon,
         player_position,
         inventory_items,
-        active_zombies
+        active_zombies,
+        created_at,
+        updated_at
        FROM games
        WHERE player_id = $1
        ORDER BY updated_at DESC`,
@@ -94,6 +97,7 @@ router.get("/", authenticateToken, async (req, res) => {
     );
 
     const saves = result.rows.map((game) => ({
+      gameId: game.game_id,
       gameDifficulty: game.game_difficulty,
       zombiesKilled: game.zombies_killed,
       gameDay: game.game_day,
@@ -108,6 +112,8 @@ router.get("/", authenticateToken, async (req, res) => {
       playerPosition: game.player_position,
       inventoryItems: game.inventory_items,
       activeZombies: game.active_zombies,
+      createdAt: game.created_at,
+      updatedAt: game.updated_at,
     }));
 
     return res.json(saves);

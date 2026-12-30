@@ -14,6 +14,9 @@ public class GameStateManager {
         if (!states.isEmpty()) {
             states.pop().dispose();
         }
+        if (!states.isEmpty()) {
+            states.peek().resume();
+        }
     }
 
     public void update(float delta) {

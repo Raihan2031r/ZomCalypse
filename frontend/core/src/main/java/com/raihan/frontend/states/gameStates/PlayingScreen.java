@@ -37,6 +37,7 @@ public class PlayingScreen implements GameScreen{
     private final List<Player> players; // Player 1 always the one controlled
     private final List<Items> items;
     private final List<Command> commands;
+    private final List<Enemies> activeEnemiesBuffer = new ArrayList<>();
     private final AttackCommand attackCommand;
     int Hour = 21, Minute = 0;
     private float timeTimer = 0f;
@@ -68,6 +69,7 @@ public class PlayingScreen implements GameScreen{
         camera = new OrthographicCamera();
         mapManager = new MapManager("maps/untitled.tmx");
         gm = GameManager.getInstance();
+        gm.getScoreManager().resetScore();
 
         camera.setToOrtho(false, Gdx.graphics.getWidth() / zoomLevel, Gdx.graphics.getHeight() / zoomLevel);
 
@@ -89,7 +91,8 @@ public class PlayingScreen implements GameScreen{
     public PlayingScreen(GameStateManager gsm, SaveDTO saveData) {
         this(gsm, new MediumMode());
         DifficultyStrategy gameDifficulty;
-        switch (saveData.gameDifficulty){
+        String mode = saveData.gameDifficulty != null ? saveData.gameDifficulty : "Medium";
+        switch (mode){
             case "Easy":
                 gameDifficulty = new EasyMode();
                 break;
@@ -104,7 +107,9 @@ public class PlayingScreen implements GameScreen{
         gm.getScoreManager().loadGame(saveData.zombiesKilled, saveData.gameDay, saveData.spentScore);
         Player mainPlayer = players.get(0);
 
-        mainPlayer.getPosition().set(saveData.playerPosition.x, saveData.playerPosition.y);
+        if (saveData.playerPosition != null) {
+            mainPlayer.getPosition().set(saveData.playerPosition.x, saveData.playerPosition.y);
+        }
         mainPlayer.getItems().clear();
         this.Hour = saveData.gameHour;
         this.Minute = saveData.gameMinute;
@@ -116,37 +121,62 @@ public class PlayingScreen implements GameScreen{
             saveData.playerHydration
         );
 
-        for (SaveDTO.ItemData itemData : saveData.inventoryItems) {
-            switch (itemData.name) {
-                case "Food":
-                    mainPlayer.pickUp(new Food(itemData.durability, itemData.impact));
-                    break;
-                case "Drink":
-                    mainPlayer.pickUp(new Drink(itemData.durability, itemData.impact));
-                    break;
-                case "Ammo":
-                    mainPlayer.pickUp(new Ammo());
-                    break;
-                case "Bandage":
-                    mainPlayer.pickUp(new Bandage());
-                    break;
-                case "Spear":
-                    mainPlayer.pickUp(new Spear());
-                    break;
-                case "Rifle":
-                    mainPlayer.pickUp(new Rifle());
-                    break;
+        Weapon restoredWeapon = null;
+        if (saveData.inventoryItems != null) {
+            for (SaveDTO.ItemData itemData : saveData.inventoryItems) {
+                if (itemData == null || itemData.name == null) continue;
+                Items added = null;
+                switch (itemData.name) {
+                    case "Food":
+                        added = new Food(itemData.durability, itemData.impact);
+                        break;
+                    case "Drink":
+                        added = new Drink(itemData.durability, itemData.impact);
+                        break;
+                    case "Ammo":
+                        added = new Ammo();
+                        break;
+                    case "Bandage":
+                        added = new Bandage();
+                        break;
+                    case "Spear":
+                        added = new Spear();
+                        break;
+                    case "Rifle":
+                        added = new Rifle();
+                        break;
+                }
+                if (added != null) {
+                    mainPlayer.getInventoryObject().addItem(added);
+                    if (restoredWeapon == null && added instanceof Weapon
+                        && saveData.currentWeapon != null
+                        && saveData.currentWeapon.equals(added.getName())) {
+                        restoredWeapon = (Weapon) added;
+                    }
+                }
             }
+        }
+        if (restoredWeapon != null) {
+            mainPlayer.changeWeapon(restoredWeapon);
         }
 
         zombieFactory.releaseAll();
 
-        for (SaveDTO.ZombieData zData : saveData.activeZombies) {
-            Zombies z = new Zombies(zData.pos.x, zData.pos.y, zData.hp, 10f, 100f, 200f, 32f);
-
-            zombieFactory.getInUse().add(z);
-            for (Zombies zombies: zombieFactory.getInUse()){
-                zombies.getEsm().set(new IdleState());
+        if (saveData.activeZombies != null) {
+            float speedMul = mode.equalsIgnoreCase("Hard") ? 1.3f : 1.0f;
+            for (SaveDTO.ZombieData zData : saveData.activeZombies) {
+                if (zData == null || zData.pos == null) continue;
+                Zombies z = new Zombies(
+                    zData.pos.x,
+                    zData.pos.y,
+                    zData.hp,
+                    ZombieFactory.BASE_ATK,
+                    ZombieFactory.BASE_SPEED * speedMul,
+                    200f,
+                    32f
+                );
+                z.getEsm().set(new IdleState());
+                zombieFactory.getInUse().add(z);
             }
         }
     }
@@ -212,11 +242,13 @@ public class PlayingScreen implements GameScreen{
             }
         }
         if (Gdx.input.isKeyPressed(Input.Keys.SPACE) && players.get(0).getWeapon() instanceof Rifle) {
-            List<Enemies> activeEnemies  = new ArrayList<>(zombieFactory.getInUse());
-            attackCommand.execute(bulletFactory, activeEnemies);
+            activeEnemiesBuffer.clear();
+            activeEnemiesBuffer.addAll(zombieFactory.getInUse());
+            attackCommand.execute(bulletFactory, activeEnemiesBuffer);
         } else if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && players.get(0).getWeapon() instanceof Spear) {
-            List<Enemies> activeEnemies  = new ArrayList<>(zombieFactory.getInUse());
-            attackCommand.execute(bulletFactory, activeEnemies);
+            activeEnemiesBuffer.clear();
+            activeEnemiesBuffer.addAll(zombieFactory.getInUse());
+            attackCommand.execute(bulletFactory, activeEnemiesBuffer);
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
@@ -417,8 +449,10 @@ public class PlayingScreen implements GameScreen{
     public void dispose() {
         for (Player p: players){
             p.dispose();
-            playerUI.dispose();
         }
+        if (playerUI != null) playerUI.dispose();
+        if (scoreUI != null) scoreUI.dispose();
+        if (mapManager != null) mapManager.dispose();
     }
 
     @Override
@@ -437,6 +471,7 @@ public class PlayingScreen implements GameScreen{
         camera.viewportHeight = height / zoomLevel;
         camera.update();
         if (playerUI != null) playerUI.resize(width, height);
+        if (scoreUI != null) scoreUI.resize(width, height);
     }
 
     @Override
@@ -447,7 +482,7 @@ public class PlayingScreen implements GameScreen{
 
     @Override
     public void resume() {
-
+        Gdx.input.setCursorCatched(true);
     }
 
     @Override

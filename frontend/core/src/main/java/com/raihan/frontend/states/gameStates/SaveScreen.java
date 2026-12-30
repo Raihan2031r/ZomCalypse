@@ -28,6 +28,7 @@ public class SaveScreen implements GameScreen {
     private final Stage stage;
     private final Skin skin;
     private final Table saveListTable;
+    private final Label statusLabel;
 
     public SaveScreen(GameStateManager gsm) {
         this.gsm = gsm;
@@ -55,12 +56,18 @@ public class SaveScreen implements GameScreen {
 
         Table root = new Table();
         root.setFillParent(true);
-        root.setBackground(new Image(createColorPixmap(0.1f, 0.1f, 0.15f, 1f)).getDrawable());
+        Texture rootBg = createColorPixmap(0.1f, 0.1f, 0.15f, 1f);
+        skin.add("root-bg", rootBg);
+        root.setBackground(new Image(rootBg).getDrawable());
         stage.addActor(root);
 
         Label titleLabel = new Label("SELECT GAME SAVES", skin);
         titleLabel.setFontScale(1.5f);
         root.add(titleLabel).pad(20).row();
+
+        statusLabel = new Label("", skin);
+        statusLabel.setColor(Color.YELLOW);
+        root.add(statusLabel).padBottom(10).row();
 
         saveListTable = new Table();
         ScrollPane scrollPane = new ScrollPane(saveListTable);
@@ -75,7 +82,7 @@ public class SaveScreen implements GameScreen {
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                gsm.set(new MenuScreen(gsm));
+                gsm.pop();
             }
         });
 
@@ -101,7 +108,7 @@ public class SaveScreen implements GameScreen {
                 SaveDTO localSave = SaveManager.load(file.name());
 
                 if (localSave != null) {
-                    String info = "Lokal: " + file.name() + " | Game Time: " + localSave.gameHour + ":" + localSave.gameMinute;
+                    String info = String.format("Lokal: %s | Game Time: %02d:%02d", file.name(), localSave.gameHour, localSave.gameMinute);
                     addSaveSlot("LOKAL", localSave, info);
                 }
             }
@@ -113,13 +120,15 @@ public class SaveScreen implements GameScreen {
     private void fetchSavesFromDatabase() {
         String token = GameManager.getInstance().getAuthToken();
         if (token == null) {
-            saveListTable.add(new Label("Please Login to save to cloud!", skin)).row();
+            statusLabel.setColor(Color.YELLOW);
+            statusLabel.setText("Please Login to fetch cloud saves!");
             return;
         }
 
-        saveListTable.add(new Label("Fetching data from server...", skin)).row();
+        statusLabel.setColor(Color.YELLOW);
+        statusLabel.setText("Fetching data from server...");
 
-        new BackendService().getPlayerSaves(token, new BackendService.RequestCallback() {
+        GameManager.getInstance().getBackendService().getPlayerSaves(token, new BackendService.RequestCallback() {
             @Override
             public void onSuccess(String response) {
                 Gdx.app.postRunnable(() -> {
@@ -130,7 +139,7 @@ public class SaveScreen implements GameScreen {
                         for (FileHandle file : saveFiles) {
                             SaveDTO localSave = SaveManager.load(file.name());
                             if (localSave != null) {
-                                String info = "Lokal: " + file.name() + " | Game Time: " + localSave.gameHour + ":" + localSave.gameMinute;
+                                String info = String.format("Lokal: %s | Game Time: %02d:%02d", file.name(), localSave.gameHour, localSave.gameMinute);
                                 addSaveSlot("LOKAL", localSave, info);
                             }
                         }
@@ -139,19 +148,26 @@ public class SaveScreen implements GameScreen {
                     try {
                         JsonValue root = new JsonReader().parse(response);
                         Json jsonLibgdx = new Json();
+                        jsonLibgdx.setIgnoreUnknownFields(true);
 
                         for (JsonValue saveJson : root) {
                             SaveDTO cloudSave = jsonLibgdx.fromJson(SaveDTO.class, saveJson.toString());
-                            String dbDate = saveJson.has("created_at") ? saveJson.getString("created_at") : "Cloud Save";
+                            String rawDate = saveJson.has("createdAt")
+                                ? saveJson.getString("createdAt")
+                                : (saveJson.has("created_at") ? saveJson.getString("created_at") : "Cloud Save");
+                            String dbDate = rawDate.contains("T") ? rawDate.replace("T", " ").substring(0, Math.min(19, rawDate.length())) : rawDate;
 
-                            addSaveSlot("CLOUD", cloudSave, "Saved in Cloud| " + dbDate);
+                            addSaveSlot("CLOUD", cloudSave, "Saved in Cloud | " + dbDate);
                         }
 
                         if (root.size == 0 && saveFiles.length == 0) {
                             saveListTable.add(new Label("No saves found.", skin)).pad(10).row();
                         }
+                        statusLabel.setColor(Color.GREEN);
+                        statusLabel.setText("Loaded " + root.size + " cloud save(s).");
                     } catch (Exception e) {
-                        saveListTable.add(new Label("Failed to read the save data.", skin)).row();
+                        statusLabel.setColor(Color.RED);
+                        statusLabel.setText("Failed to read the save data.");
                     }
                 });
             }
@@ -159,7 +175,8 @@ public class SaveScreen implements GameScreen {
             @Override
             public void onError(String error) {
                 Gdx.app.postRunnable(() -> {
-                    saveListTable.add(new Label("Cannot communicate with server. Check your internet.", skin)).row();
+                    statusLabel.setColor(Color.RED);
+                    statusLabel.setText("Cloud error: " + error);
                 });
             }
         });

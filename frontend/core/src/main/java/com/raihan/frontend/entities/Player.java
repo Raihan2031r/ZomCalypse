@@ -333,8 +333,8 @@ public class Player implements PlayerSubject {
             psm.push(new ThirstState());
         if (energy <= 0 && !(psm.checkState() instanceof TiredState) &&
             !(psm.checkState() instanceof DyingState)){
-            psm.push(new TiredState());
             if (psm.checkState() instanceof RunningState) stopRun();
+            psm.push(new TiredState());
         }
         if (
             !(
@@ -343,6 +343,7 @@ public class Player implements PlayerSubject {
                 psm.checkState() instanceof DyingState ||
                 psm.checkState() instanceof ThirstState ||
                 psm.checkState() instanceof HungryState ||
+                psm.checkState() instanceof PoisonedState ||
                 psm.checkState() instanceof IdleState ||
                 psm.checkState() instanceof NormalState
             )

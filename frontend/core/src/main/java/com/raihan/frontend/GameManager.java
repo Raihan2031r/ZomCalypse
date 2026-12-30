@@ -19,6 +19,7 @@ public class GameManager {
     private GameManager(){
         scoreManager = new ScoreManager();
         backendService = new BackendService();
+        backendService.setUnauthorizedHandler(this::logout);
         backendService.pingBackend();
     }
 
@@ -30,12 +31,26 @@ public class GameManager {
         return instance;
     }
 
+    public BackendService getBackendService() {
+        return backendService;
+    }
+
     public ScoreManager getScoreManager() {
         return scoreManager;
     }
 
     public void setAuthToken(String token) {
         authToken = token;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void logout() {
+        authToken = null;
+        username = null;
+        Gdx.app.log("PLAYER", "Session cleared.");
     }
 
     public interface LoginCallback {
@@ -50,7 +65,8 @@ public class GameManager {
                 try {
                     JsonValue parse = new JsonReader().parse(response);
                     authToken = parse.getString("token");
-                    Gdx.app.log("PLAYER", "Login berhasil, token: " + authToken);
+                    GameManager.this.username = username;
+                    Gdx.app.log("PLAYER", "Login berhasil sebagai: " + username);
                     callback.onSuccess(authToken);
                 } catch (Exception e) {
                     Gdx.app.error("JSON_ERROR", "Gagal parsing token", e);

@@ -20,6 +20,7 @@ public class PlayerUIObserver implements PlayerObserver{
     private final ShapeRenderer shapeRenderer;
     private final SpriteBatch batch;
     private final BitmapFont font;
+    private final GlyphLayout layout = new GlyphLayout();
 
     public PlayerUIObserver() {
         uiCamera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -34,6 +35,7 @@ public class PlayerUIObserver implements PlayerObserver{
         parameter.color = Color.WHITE;
 
         font = generator.generateFont(parameter);
+        generator.dispose();
         font.getData().setScale(1.2f);
     }
 
@@ -80,7 +82,7 @@ public class PlayerUIObserver implements PlayerObserver{
         font.draw(batch, "WATER", startX + barWidth + 10, startY - 3 * spacing + 12);
 
         String timeText = String.format("Time: %02d:%02d", hour, minute);
-        GlyphLayout layout = new GlyphLayout(font, timeText);
+        layout.setText(font, timeText);
         float timeX = (Gdx.graphics.getWidth() - layout.width) / 2f;
         float timeY = Gdx.graphics.getHeight() - 15f;
         font.draw(batch, timeText, timeX, timeY);
@@ -96,9 +98,9 @@ public class PlayerUIObserver implements PlayerObserver{
                 ammoText = "Reloading...";
             }
 
-            GlyphLayout ammoLayout = new GlyphLayout(font, ammoText);
+            layout.setText(font, ammoText);
 
-            float ammoX = Gdx.graphics.getWidth() - ammoLayout.width - 20f;
+            float ammoX = Gdx.graphics.getWidth() - layout.width - 20f;
             float ammoY = 30f;
 
             font.setColor(Color.YELLOW);

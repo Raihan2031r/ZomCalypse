@@ -108,7 +108,7 @@ public class ProfileScreen implements GameScreen {
             return;
         }
 
-        BackendService backend = new BackendService();
+        BackendService backend = GameManager.getInstance().getBackendService();
         backend.getPlayer(token, new BackendService.RequestCallback() {
             @Override
             public void onSuccess(String response) {

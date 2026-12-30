@@ -6,6 +6,7 @@ public class Rifle extends Items implements Weapon{
     private final float range = 112f;
     private int magazine = 30;
     private float reloadTime;
+    private boolean pendingReload = false;
 
     public Rifle() {
         super("Rifle");
@@ -14,7 +15,16 @@ public class Rifle extends Items implements Weapon{
 
     @Override
     public void update(float delta) {
-        if(reloadTime > 0) reloadTime -= delta;
+        if (reloadTime > 0) {
+            reloadTime -= delta;
+            if (reloadTime <= 0) {
+                reloadTime = 0;
+                if (pendingReload) {
+                    this.magazine = 30;
+                    pendingReload = false;
+                }
+            }
+        }
     }
 
     @Override
@@ -34,6 +44,7 @@ public class Rifle extends Items implements Weapon{
 
     @Override
     public void Attack(BulletFactory bulletFactory) {
+        if (pendingReload || reloadTime > 0) return;
         if(magazine > 0){
             this.magazine -= 1;
             this.durability -= 0.2f;
@@ -69,13 +80,11 @@ public class Rifle extends Items implements Weapon{
 
     public void Reload() {
         if (magazine == 30) return;
-        if (reloadTime > 0) return;
+        if (reloadTime > 0 || pendingReload) return;
 
         if (owner != null && owner.getInventoryObject().consumeAmmo()) {
             reloadTime = 1.5f;
-            this.magazine = 30;
-        } else {
-            System.out.println("Out of Ammo! Cari peluru di kotak jarahan!");
+            pendingReload = true;
         }
     }
 }

@@ -41,6 +41,8 @@ public class Main extends Game {
 
     @Override
     public void dispose() {
-        batch.dispose();
+        if (gsm != null) gsm.clear();
+        if (batch != null) batch.dispose();
+        if (renderer != null) renderer.dispose();
     }
 }

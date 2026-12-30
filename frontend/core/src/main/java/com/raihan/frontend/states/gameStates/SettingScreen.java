@@ -47,7 +47,9 @@ public class SettingScreen implements GameScreen {
 
         Table root = new Table();
         root.setFillParent(true);
-        root.setBackground(new Image(createColorPixmap(0.1f, 0.1f, 0.15f, 1f)).getDrawable());
+        Texture rootBg = createColorPixmap(0.1f, 0.1f, 0.15f, 1f);
+        skin.add("root-bg", rootBg);
+        root.setBackground(new Image(rootBg).getDrawable());
         stage.addActor(root);
 
         Label titleLabel = new Label("SETTING", skin);

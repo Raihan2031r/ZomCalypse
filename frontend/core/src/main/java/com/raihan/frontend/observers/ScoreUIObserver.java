@@ -26,6 +26,7 @@ public class ScoreUIObserver implements Observer {
         parameter.color = Color.WHITE;
 
         font = generator.generateFont(parameter);
+        generator.dispose();
         font.getData().setScale(1.5f);
         font.setColor(Color.GOLD);
     }
